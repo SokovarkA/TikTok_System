@@ -148,13 +148,26 @@ body {
 .flag-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   background: var(--panel);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 999px;
-  padding: 6px 11px;
+  padding: 8px 13px;
   font-size: 12px;
   cursor: pointer;
+}
+    
+.flag-chip:has(input:checked) {
+  border-color: var(--accent);
+  background: rgba(56, 189, 248, 0.16);
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+    
+.flag-chip input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
 }
 
 .section-head {
@@ -613,7 +626,23 @@ function loadState() {
       fresh.active_quest_ids = pickQuests(fresh, 3).map(q => q.id);
       return fresh;
     }
-    return { ...cloneDefault(), ...JSON.parse(raw) };
+    const def = cloneDefault();
+    const parsed = JSON.parse(raw);
+    return {
+      ...def,
+      ...parsed,
+      meta: { ...def.meta, ...(parsed.meta || {}) },
+      player: {
+        ...def.player,
+        ...(parsed.player || {}),
+        active_flags: {
+          ...def.player.active_flags,
+          ...((parsed.player && parsed.player.active_flags) || {})
+        }
+      },
+      stats: { ...def.stats, ...(parsed.stats || {}) }
+    };
+
   } catch {
     return cloneDefault();
   }
@@ -780,7 +809,7 @@ function renderAll() {
   document.getElementById("xp-bar").style.width = `${Math.min(100, (xp / xp_to_next_level) * 100)}%`;
 
   document.getElementById("flag-low-energy").checked = !!active_flags.low_energy;
-  document.getElementById("flag-short-time").checked = !!active_flags.short_on_time;
+  document.getElementById("flag-short-time").checked = !!active_flags.short_time;
   document.getElementById("flag-day-off").checked = !!active_flags.day_off;
 
   const activeWrap = document.getElementById("active-quests");
