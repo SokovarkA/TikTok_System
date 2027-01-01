@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070b12" />
+  <title>SYSTEM // STATUS</title>
+  <style>
+:root {
+  --bg: #070b12;
+  --panel: #0e1624;
+  --panel-2: #131e31;
+  --border: rgba(88, 196, 255, 0.24);
+  --accent: #38bdf8;
+  --accent-glow: rgba(56, 189, 248, 0.28);
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --text: #e6f1ff;
+  --muted: #7f95b2;
+  --radius: 12px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  margin: 0;
+  background: radial-gradient(circle at top, #101d33 0%, var(--bg) 58%);
+  color: var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  min-height: 100vh;
+}
+
+.app-shell {
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 12px 14px 40px;
+}
+
+.hud-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.hud-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+
+.hud-actions { display: flex; gap: 6px; }
+
+.panel {
+  background: linear-gradient(180deg, rgba(19, 30, 49, 0.92), rgba(14, 22, 36, 0.96));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.45), inset 0 0 18px rgba(56, 189, 248, 0.05);
+}
+
+.level-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+
+.label-muted { font-size: 10px; letter-spacing: 0.15em; color: var(--muted); }
+.level-title { font-size: 22px; font-weight: 800; letter-spacing: 0.04em; }
+
+.rank-badge {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  vertical-align: middle;
+  margin-left: 6px;
+}
+
+.xp-meta { font-size: 13px; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+.bar-track {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+.xp-fill {
+  background: linear-gradient(90deg, #0284c7, var(--accent));
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.tab {
+  background: var(--panel);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--muted);
+  padding: 9px 4px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.tab.active {
+  color: var(--text);
+  border-color: var(--accent);
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.flags-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.flag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 8px 0;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+}
+
+.card-list { display: flex; flex-direction: column; gap: 10px; }
+
+.quest-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 13px;
+}
+
+.quest-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.quest-title { font-weight: 700; font-size: 15px; }
+.quest-desc { color: var(--muted); font-size: 13px; margin: 6px 0 10px; line-height: 1.4; }
+
+.quest-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11px;
+  margin-bottom: 10px;
+}
+
+.tag {
+  background: var(--panel-2);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 2px 8px;
+  border-radius: 6px;
+  color: var(--text);
+}
+
+.tag.xp { color: var(--ok); border-color: rgba(52, 211, 153, 0.35); }
+
+.btn-accent, .btn-ghost, .btn-ghost-sm {
+  border-radius: 9px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid var(--border);
+}
+
+.btn-accent {
+  background: rgba(56, 189, 248, 0.16);
+  color: var(--text);
+  border-color: var(--accent);
+  padding: 8px 13px;
+  font-size: 12px;
+}
+
+.btn-complete {
+  width: 100%;
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.2), rgba(56, 189, 248, 0.22));
+  color: var(--text);
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  border-radius: 9px;
+  padding: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-ghost {
+  background: var(--panel);
+  color: var(--text);
+  padding: 7px 10px;
+  font-size: 11px;
+}
+
+.btn-ghost-sm {
+  background: transparent;
+  color: var(--muted);
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+.stat-row {
+  background: var(--panel);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius);
+  padding: 12px;
+}
+
+.stat-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.log-box {
+  background: var(--panel);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  color: var(--muted);
+  max-height: 190px;
+  overflow-y: auto;
+}
+
+.log-entry { padding: 4px 0; border-bottom: 1px dashed rgba(255, 255, 255, 0.06); }
+.log-entry:last-child { border-bottom: none; }
+
+textarea, input, select {
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 10px;
+  font-size: 13px;
+  font-family: inherit;
+}
+
+textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.row-gap { display: flex; gap: 8px; }
+.flex-1 { flex: 1; }
+.mt-sm { margin-top: 8px; }
+.mt-lg { margin-top: 16px; }
+.text-muted { color: var(--muted); font-size: 13px; margin-top: 0; }
+.sync-status { margin-top: 8px; font-size: 12px; color: var(--ok); }
+
+.modal {
+  border: none;
+  background: transparent;
+  padding: 0;
+  max-width: 440px;
+  width: calc(100% - 24px);
+}
+.modal::backdrop { background: rgba(0, 0, 0, 0.72); }
+
+.modal-card {
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--panel-2);
+  border: 1px solid var(--accent);
+  color: var(--text);
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.25s ease;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top HUD -->
+    <header class="hud-header">
+      <div class="hud-brand">
+        <span class="pulse-dot"></span>
+        <span>SYSTEM v1.0</span>
+      </div>
+      <div class="hud-actions">
+        <button id="btn-export" class="btn-ghost" title="Экспорт JSON">JSON↓</button>
+        <button id="btn-import" class="btn-ghost" title="Импорт JSON">JSON↑</button>
+        <input id="file-import" type="file" accept=".json,application/json" hidden />
+      </div>
+    </header>
+
+    <!-- Level & XP Banner -->
+    <section class="panel level-panel">
+      <div class="level-row">
+        <div>
+          <div class="label-muted">PLAYER STATUS</div>
+          <div class="level-title">LV. <span id="player-level">1</span> <span class="rank-badge" id="player-rank">E-RANK</span></div>
+        </div>
+        <div class="xp-meta">
+          <span id="player-xp">0</span> / <span id="player-xp-next">100</span> XP
+        </div>
+      </div>
+      <div class="bar-track">
+        <div id="xp-bar" class="bar-fill xp-fill" style="width: 0%;"></div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs">
+      <button class="tab active" data-tab="quests">КВЕСТЫ</button>
+      <button class="tab" data-tab="status">СТАТУС</button>
+      <button class="tab" data-tab="pool">ПУЛ</button>
+      <button class="tab" data-tab="sync">СИНХР</button>
+    </nav>
+
+    <!-- TAB 1: QUESTS -->
+    <main id="tab-quests" class="tab-content active">
+      <div class="flags-bar">
+        <label class="flag-chip">
+          <input type="checkbox" id="flag-low-energy" />
+          <span>Недосып / Перегруз</span>
+        </label>
+        <label class="flag-chip">
+          <input type="checkbox" id="flag-short-time" />
+          <span>Мало времени</span>
+        </label>
+        <label class="flag-chip">
+          <input type="checkbox" id="flag-day-off" />
+          <span>Выходной</span>
+        </label>
+      </div>
+
+      <div class="section-head">
+        <h2>АКТИВНЫЕ ДЕЙЛИКИ</h2>
+        <button id="btn-reroll" class="btn-accent">ПЕРЕРОЛЛ</button>
+      </div>
+
+      <div id="active-quests" class="card-list"></div>
+
+      <div class="section-head mt-lg">
+        <h2>ЛОГ СИСТЕМЫ</h2>
+        <button id="btn-clear-log" class="btn-ghost-sm">Очистить</button>
+      </div>
+      <div id="system-log" class="log-box"></div>
+    </main>
+
+    <!-- TAB 2: STATUS -->
+    <section id="tab-status" class="tab-content">
+      <div class="section-head">
+        <h2>ПОКАЗАТЕЛИ</h2>
+        <button id="btn-reset-demo" class="btn-ghost-sm">Сброс</button>
+      </div>
+      <div id="stats-list" class="card-list"></div>
+    </section>
+
+    <!-- TAB 3: POOL -->
+    <section id="tab-pool" class="tab-content">
+      <div class="section-head">
+        <h2>БАЗА ЗАДАНИЙ (<span id="pool-count">0</span>)</h2>
+        <button id="btn-add-quest" class="btn-accent">+ КВЕСТ</button>
+      </div>
+      <div id="pool-list" class="card-list"></div>
+    </section>
+
+    <!-- TAB 4: SYNC -->
+    <section id="tab-sync" class="tab-content">
+      <div class="panel">
+        <h2>ИМПОРТ / ЭКСПОРТ JSON</h2>
+        <p class="text-muted">Вставь объединённый JSON из своих чатов (или отдельный блок с <code>quest_pool</code> / <code>baseline_stats</code>) и нажми «Применить».</p>
+        <textarea id="json-editor" rows="12" spellcheck="false" placeholder='{"stats": {...}, "quests": [...]}'></textarea>
+        <div class="row-gap mt-sm">
+          <button id="btn-apply-json" class="btn-accent flex-1">Применить JSON</button>
+          <button id="btn-load-sample" class="btn-ghost flex-1">Загрузить пример</button>
+        </div>
+        <div id="sync-status" class="sync-status"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal: Add Quest -->
+  <dialog id="modal-quest" class="modal">
+    <form method="dialog" id="form-quest" class="modal-card">
+      <h3>НОВЫЙ КВЕСТ</h3>
+      <input name="title" required placeholder="Название (например: 2 подхода виса)" />
+      <textarea name="description" rows="2" placeholder="Короткое условие"></textarea>
+      <div class="grid-2">
+        <select name="domain">
+          <option value="physique">physique</option>
+          <option value="engineering">engineering</option>
+          <option value="discipline">discipline</option>
+          <option value="recovery">recovery</option>
+        </select>
+        <select name="difficulty">
+          <option value="easy">easy</option>
+          <option value="medium">medium</option>
+          <option value="hard">hard</option>
+        </select>
+      </div>
+      <div class="grid-2">
+        <select name="energy_level_required">
+          <option value="low">low energy</option>
+          <option value="normal">normal energy</option>
+          <option value="high">high energy</option>
+        </select>
+        <input name="cooldown_days" type="number" min="0" max="30" value="1" placeholder="Кулдаун (дни)" />
+      </div>
+      <div class="grid-2">
+        <input name="xp" type="number" min="5" max="200" value="15" placeholder="XP" />
+        <input name="stat_key" value="discipline" placeholder="Стат (discipline...)" />
+      </div>
+      <div class="row-gap mt-sm">
+        <button type="submit" class="btn-accent flex-1">Сохранить</button>
+        <button type="button" id="btn-close-modal" class="btn-ghost flex-1">Отмена</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast"></div>
+  <script>
+const STORAGE_KEY = "system_tracker_state_v1";
+const DAY_MS = 86400000;
+
+const DEFAULT_STATE = {
+  meta: { version: "1.0", last_sync: "2027-01-01" },
+  player: {
+    level: 1,
+    xp: 0,
+    xp_to_next_level: 100,
+    active_flags: {
+      low_energy: false,
+      short_on_time: false,
+      day_off: false
+    }
+  },
+  stats: {
+    discipline: { name: "Дисциплина", value: 45, max: 100 },
+    physique: { name: "Физика и осанка", value: 40, max: 100 },
+    engineering: { name: "Инженерия и код", value: 55, max: 100 },
+    recovery: { name: "Сон и восстановление", value: 42, max: 100 }
+  },
+  active_quest_ids: [],
+  log: [],
+  quests: [
+    {
+      id: "hang_25s",
+      domain: "physique",
+      title: "Пассивный вис на турнике",
+      description: "2 подхода пассивного виса до 25 секунд для разгрузки спины.",
+      difficulty: "easy",
+      xp: 15,
+      stat_rewards: { physique: 2, recovery: 1 },
+      cooldown_days: 1,
+      energy_level_required: "low",
+      duration_min: 5,
+      last_completed_at: null
+    },
+    {
+      id: "water_2500",
+      domain: "recovery",
+      title: "Контроль гидратации",
+      description: "Закрыть дневной объём воды (2.5 л).",
+      difficulty: "easy",
+      xp: 10,
+      stat_rewards: { recovery: 2, discipline: 1 },
+      cooldown_days: 1,
+      energy_level_required: "low",
+      duration_min: 5,
+      last_completed_at: null
+    },
+    {
+      id: "code_sprint_30",
+      domain: "engineering",
+      title: "Спринт по коду / лабам",
+      description: "30 минут чистой практики без отвлечений.",
+      difficulty: "medium",
+      xp: 25,
+      stat_rewards: { engineering: 3, discipline: 1 },
+      cooldown_days: 1,
+      energy_level_required: "normal",
+      duration_min: 30,
+      last_completed_at: null
+    },
+    {
+      id: "tinker_bench_20",
+      domain: "engineering",
+      title: "Железный чек-лист",
+      description: "Разобрать один мелкий узел, пайку или схему (20 мин).",
+      difficulty: "medium",
+      xp: 25,
+      stat_rewards: { engineering: 2, physique: 1 },
+      cooldown_days: 2,
+      energy_level_required: "normal",
+      duration_min: 20,
+      last_completed_at: null
+    },
+    {
+      id: "walk_reset",
+      domain: "recovery",
+      title: "Короткий разгрузочный выход",
+      description: "15–20 минут ходьбы без задач и метрик для снятия перегруза.",
+      difficulty: "easy",
+      xp: 15,
+      stat_rewards: { recovery: 3 },
+      cooldown_days: 1,
+      energy_level_required: "low",
+      duration_min: 20,
+      last_completed_at: null
+    },
+    {
+      id: "inbox_zero_10",
+      domain: "discipline",
+      title: "Разбор списков задач",
+      description: "Закрыть или перенести зависшие пункты за 10 минут.",
+      difficulty: "easy",
+      xp: 15,
+      stat_rewards: { discipline: 3 },
+      cooldown_days: 2,
+      energy_level_required: "low",
+      duration_min: 10,
+      last_completed_at: null
+    },
+    {
+      id: "deep_block_60",
+      domain: "discipline",
+      title: "Глубокий блок 60 мин",
+      description: "Один плотный подход на сложную тему или отчёт.",
+      difficulty: "hard",
+      xp: 45,
+      stat_rewards: { discipline: 4, engineering: 2 },
+      cooldown_days: 3,
+      energy_level_required: "high",
+      duration_min: 60,
+      last_completed_at: null
+    }
+  ]
+};
+
+let state = loadState();
+
+function cloneDefault() {
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      const fresh = cloneDefault();
+      fresh.active_quest_ids = pickQuests(fresh, 3).map(q => q.id);
+      return fresh;
+    }
+    return { ...cloneDefault(), ...JSON.parse(raw) };
+  } catch {
+    return cloneDefault();
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function addLog(msg) {
+  const time = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+  state.log.unshift(`[${time}] ${msg}`);
+  state.log = state.log.slice(0, 40);
+}
+
+function isOnCooldown(quest) {
+  if (!quest.last_completed_at) return false;
+  const elapsedDays = (Date.now() - quest.last_completed_at) / DAY_MS;
+  return elapsedDays < (quest.cooldown_days ?? 0);
+}
+
+function matchesFlags(quest, flags) {
+  if (flags.day_off && quest.difficulty === "hard") return false;
+  if (flags.low_energy && quest.energy_level_required !== "low") return false;
+  if (flags.short_time && (quest.duration_min ?? 20) > 20) return false;
+  return true;
+}
+
+function pickQuests(currentState, count = 3) {
+  const flags = currentState.player.active_flags;
+  let pool = currentState.quests.filter(q => !isOnCooldown(q) && matchesFlags(q, flags));
+  if (pool.length < count) {
+    pool = currentState.quests.filter(q => !isOnCooldown(q));
+  }
+  if (!pool.length) pool = [...currentState.quests];
+
+  // Prioritize lowest stat domain
+  const statEntries = Object.entries(currentState.stats).sort((a, b) => a[1].value - b[1].value);
+  const weakestDomain = statEntries[0]?.[0];
+
+  const sorted = [...pool].sort((a, b) => {
+    const aWeak = a.domain === weakestDomain ? -1 : 0;
+    const bWeak = b.domain === weakestDomain ? -1 : 0;
+    return aWeak - bWeak || (Math.random() - 0.5);
+  });
+
+  return sorted.slice(0, count);
+}
+
+function getRank(level) {
+  if (level >= 15) return "S-RANK";
+  if (level >= 10) return "A-RANK";
+  if (level >= 6) return "B-RANK";
+  if (level >= 3) return "C-RANK";
+  return "E-RANK";
+}
+
+function completeQuest(questId) {
+  const quest = state.quests.find(q => q.id === questId);
+  if (!quest) return;
+
+  quest.last_completed_at = Date.now();
+  state.player.xp += quest.xp;
+
+  let leveledUp = false;
+  while (state.player.xp >= state.player.xp_to_next_level) {
+    state.player.xp -= state.player.xp_to_next_level;
+    state.player.level += 1;
+    state.player.xp_to_next_level = Math.round(state.player.xp_to_next_level * 1.25);
+    leveledUp = true;
+  }
+
+  const rewards = quest.stat_rewards || {};
+  Object.entries(rewards).forEach(([key, delta]) => {
+    if (!state.stats[key]) {
+      state.stats[key] = { name: key, value: 50, max: 100 };
+    }
+    state.stats[key].value = Math.min(state.stats[key].max ?? 100, state.stats[key].value + delta);
+  });
+
+  state.active_quest_ids = state.active_quest_ids.filter(id => id !== questId);
+  const replacement = pickQuests(state, 1)[0];
+  if (replacement && !state.active_quest_ids.includes(replacement.id)) {
+    state.active_quest_ids.push(replacement.id);
+  }
+
+  addLog(`+${quest.xp} XP :: ${quest.title}${leveledUp ? ` [LEVEL UP -> LV.${state.player.level}]` : ""}`);
+  saveState();
+  renderAll();
+  toast(leveledUp ? `LEVEL UP! Достигнут LV.${state.player.level}` : `Квест закрыт: +${quest.xp} XP`);
+}
+
+function ingestExternalJson(parsed) {
+  const list = Array.isArray(parsed) ? parsed : [parsed];
+  let importedQuests = 0;
+  let importedStats = 0;
+
+  for (const block of list) {
+    if (!block || typeof block !== "object") continue;
+
+    if (Array.isArray(block.baseline_stats)) {
+      for (const s of block.baseline_stats) {
+        if (!s.id) continue;
+        state.stats[s.id] = {
+          name: s.name || s.id,
+          value: Number(s.current_value ?? 50),
+          max: Number(s.scale_max ?? 100)
+        };
+        importedStats++;
+      }
+    }
+
+    if (block.stats && typeof block.stats === "object") {
+      for (const [k, v] of Object.entries(block.stats)) {
+        state.stats[k] = {
+          name: v.name || k,
+          value: Number(v.value ?? 50),
+          max: Number(v.max ?? 100)
+        };
+        importedStats++;
+      }
+    }
+
+    const pool = block.quest_pool || block.quests;
+    if (Array.isArray(pool)) {
+      for (const q of pool) {
+        if (!q.title) continue;
+        const id = q.id || `q_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const mapped = {
+          id,
+          domain: block.domain || q.domain || "discipline",
+          title: q.title,
+          description: q.description || "",
+          difficulty: q.difficulty || "easy",
+          xp: Number(q.xp ?? 15),
+          stat_rewards: q.stat_rewards || { [block.domain || "discipline"]: 2 },
+          cooldown_days: Number(q.cooldown_days ?? 1),
+          energy_level_required: q.energy_level_required || "low",
+          duration_min: Number(q.duration_min ?? 15),
+          last_completed_at: q.last_completed_at ?? null
+        };
+        const idx = state.quests.findIndex(item => item.id === id);
+        if (idx >= 0) state.quests[idx] = mapped;
+        else state.quests.push(mapped);
+        importedQuests++;
+      }
+    }
+  }
+
+  state.meta.last_sync = new Date().toISOString().slice(0, 10);
+  state.active_quest_ids = pickQuests(state, 3).map(q => q.id);
+  addLog(`Синхронизация JSON: +${importedQuests} квестов, ${importedStats} статов`);
+  saveState();
+  renderAll();
+  return { importedQuests, importedStats };
+}
+
+function renderAll() {
+  const { level, xp, xp_to_next_level, active_flags } = state.player;
+  document.getElementById("player-level").textContent = level;
+  document.getElementById("player-rank").textContent = getRank(level);
+  document.getElementById("player-xp").textContent = xp;
+  document.getElementById("player-xp-next").textContent = xp_to_next_level;
+  document.getElementById("xp-bar").style.width = `${Math.min(100, (xp / xp_to_next_level) * 100)}%`;
+
+  document.getElementById("flag-low-energy").checked = !!active_flags.low_energy;
+  document.getElementById("flag-short-time").checked = !!active_flags.short_on_time;
+  document.getElementById("flag-day-off").checked = !!active_flags.day_off;
+
+  const activeWrap = document.getElementById("active-quests");
+  const activeQuests = state.active_quest_ids
+    .map(id => state.quests.find(q => q.id === id))
+    .filter(Boolean);
+
+  if (!activeQuests.length) {
+    activeWrap.innerHTML = `<div class="quest-card"><div class="quest-desc">Нет доступных квестов под текущие фильтры. Нажми «Переролл».</div></div>`;
+  } else {
+    activeWrap.innerHTML = activeQuests.map(q => `
+      <article class="quest-card">
+        <div class="quest-top">
+          <div class="quest-title">${esc(q.title)}</div>
+          <span class="tag xp">+${q.xp} XP</span>
+        </div>
+        <div class="quest-desc">${esc(q.description || "")}</div>
+        <div class="quest-meta">
+          <span class="tag">${esc(q.domain)}</span>
+          <span class="tag">${esc(q.difficulty)}</span>
+          <span class="tag">energy: ${esc(q.energy_level_required)}</span>
+          <span class="tag">cd: ${q.cooldown_days ?? 0}d</span>
+        </div>
+        <button class="btn-complete" data-complete="${esc(q.id)}">ВЫПОЛНИТЬ</button>
+      </article>
+    `).join("");
+  }
+
+  document.getElementById("stats-list").innerHTML = Object.entries(state.stats).map(([key, s]) => {
+    const pct = Math.max(0, Math.min(100, (s.value / (s.max || 100)) * 100));
+    return `
+      <div class="stat-row">
+        <div class="stat-head">
+          <span>${esc(s.name || key)}</span>
+          <span>${s.value} / ${s.max || 100}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill xp-fill" style="width:${pct}%"></div></div>
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("pool-count").textContent = state.quests.length;
+  document.getElementById("pool-list").innerHTML = state.quests.map(q => {
+    const cd = isOnCooldown(q) ? " · CD" : "";
+    return `
+      <article class="quest-card">
+        <div class="quest-top">
+          <div class="quest-title">${esc(q.title)}</div>
+          <span class="tag xp">+${q.xp} XP${cd}</span>
+        </div>
+        <div class="quest-desc">${esc(q.description || "")}</div>
+        <div class="quest-meta">
+          <span class="tag">${esc(q.domain)}</span>
+          <span class="tag">${esc(q.energy_level_required)}</span>
+          <span class="tag">cd: ${q.cooldown_days ?? 0}d</span>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  document.getElementById("system-log").innerHTML = state.log.length
+    ? state.log.map(line => `<div class="log-entry">${esc(line)}</div>`).join("")
+    : `<div class="log-entry">Система инициализирована. Ожидание действий.</div>`;
+}
+
+function esc(str) {
+  return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+// Tabs
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+  });
+});
+
+// Flags
+["low_energy", "short_time", "day_off"].forEach(flag => {
+  const id = `flag-${flag.replaceAll("_", "-")}`;
+  document.getElementById(id).addEventListener("change", e => {
+    state.player.active_flags[flag] = e.target.checked;
+    state.active_quest_ids = pickQuests(state, 3).map(q => q.id);
+    saveState();
+    renderAll();
+  });
+});
+
+// Actions
+document.getElementById("active-quests").addEventListener("click", e => {
+  const id = e.target.dataset.complete;
+  if (id) completeQuest(id);
+});
+
+document.getElementById("btn-reroll").addEventListener("click", () => {
+  state.active_quest_ids = pickQuests(state, 3).map(q => q.id);
+  addLog("Переролл пула дейликов");
+  saveState();
+  renderAll();
+  toast("Дейлики обновлены");
+});
+
+document.getElementById("btn-clear-log").addEventListener("click", () => {
+  state.log = [];
+  saveState();
+  renderAll();
+});
+
+document.getElementById("btn-reset-demo").addEventListener("click", () => {
+  state = cloneDefault();
+  state.active_quest_ids = pickQuests(state, 3).map(q => q.id);
+  saveState();
+  renderAll();
+  toast("Состояние сброшено");
+});
+
+// JSON Export / Import
+document.getElementById("btn-export").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "system-state.json";
+  a.click();
+  URL.revokeObjectURL(url);
+  toast("Экспортирован system-state.json");
+});
+
+const fileInput = document.getElementById("file-import");
+document.getElementById("btn-import").addEventListener("click", () => fileInput.click());
+fileInput.addEventListener("change", async e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    const res = ingestExternalJson(parsed);
+    toast(`Импорт: ${res.importedQuests} квестов`);
+  } catch {
+    toast("Ошибка парсинга JSON");
+  }
+  fileInput.value = "";
+});
+
+document.getElementById("btn-apply-json").addEventListener("click", () => {
+  const raw = document.getElementById("json-editor").value.trim();
+  const statusEl = document.getElementById("sync-status");
+  try {
+    const parsed = JSON.parse(raw);
+    const res = ingestExternalJson(parsed);
+    statusEl.textContent = `Применено: квестов ${res.importedQuests}, статов ${res.importedStats}.`;
+    toast("JSON применён");
+  } catch (err) {
+    statusEl.textContent = `Ошибка JSON: ${err.message}`;
+  }
+});
+
+document.getElementById("btn-load-sample").addEventListener("click", () => {
+  document.getElementById("json-editor").value = JSON.stringify({
+    domain: "hardware",
+    baseline_stats: [
+      { id: "engineering", name: "Инженерия и код", current_value: 62, scale_max: 100 }
+    ],
+    quest_pool: [
+      {
+        id: "bench_clean_15",
+        title: "Уборка рабочего места паяльника",
+        description: "Разложить компоненты и протереть стол (15 мин).",
+        difficulty: "easy",
+        xp: 15,
+        stat_rewards: { engineering: 2, discipline: 1 },
+        cooldown_days: 2,
+        energy_level_required: "low",
+        duration_min: 15
+      }
+    ]
+  }, null, 2);
+});
+
+// Modal
+const modal = document.getElementById("modal-quest");
+document.getElementById("btn-add-quest").addEventListener("click", () => modal.showModal());
+document.getElementById("btn-close-modal").addEventListener("click", () => modal.close());
+
+document.getElementById("form-quest").addEventListener("submit", e => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const statKey = (fd.get("stat_key") || "discipline").trim();
+  const xp = Number(fd.get("xp") || 15);
+  const quest = {
+    id: `custom_${Date.now()}`,
+    title: fd.get("title"),
+    description: fd.get("description") || "",
+    domain: fd.get("domain"),
+    difficulty: fd.get("difficulty"),
+    energy_level_required: fd.get("energy_level_required"),
+    cooldown_days: Number(fd.get("cooldown_days") || 1),
+    duration_min: 15,
+    xp,
+    stat_rewards: { [statKey]: 2 },
+    last_completed_at: null
+  };
+  state.quests.push(quest);
+  if (state.active_quest_ids.length < 3) state.active_quest_ids.push(quest.id);
+  addLog(`Добавлен квест: ${quest.title}`);
+  saveState();
+  renderAll();
+  e.target.reset();
+  modal.close();
+  toast("Квест добавлен в пул");
+});
+
+renderAll();
+
+</script>
+</body>
+</html>
